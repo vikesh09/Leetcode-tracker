@@ -1,22 +1,29 @@
 const express = require("express");
 const cors = require("cors");
 const fetch = require("node-fetch");
+const path = require("path");
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
-app.use(cors()); // allow frontend to call this proxy
+app.use(cors());
 app.use(express.json());
 
-// Health check
+// Serve static files
+app.use(express.static(__dirname));
+
+// Homepage
 app.get("/", (req, res) => {
-  res.json({ status: "LeetCode Proxy running!" });
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 // Main proxy endpoint
 app.post("/lc/user", async (req, res) => {
   const { username } = req.body;
-  if (!username) return res.status(400).json({ error: "Username required" });
+
+  if (!username) {
+    return res.status(400).json({ error: "Username required" });
+  }
 
   const query = `
     query userProfile($username: String!) {
@@ -40,20 +47,28 @@ app.post("/lc/user", async (req, res) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Referer": "https://leetcode.com",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        Referer: "https://leetcode.com",
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
       },
-      body: JSON.stringify({ query, variables: { username } }),
+      body: JSON.stringify({
+        query,
+        variables: { username },
+      }),
     });
 
     if (!response.ok) {
-      return res.status(response.status).json({ error: "LeetCode request failed" });
+      return res
+        .status(response.status)
+        .json({ error: "LeetCode request failed" });
     }
 
     const data = await response.json();
 
     if (!data.data || !data.data.matchedUser) {
-      return res.status(404).json({ error: `User "${username}" not found or profile is private` });
+      return res
+        .status(404)
+        .json({ error: `User "${username}" not found or profile is private` });
     }
 
     const stats = data.data.matchedUser.submitStats.acSubmissionNum;
@@ -71,6 +86,5 @@ app.post("/lc/user", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`✅ Proxy running at http://localhost:${PORT}`);
-  console.log(`   Frontend ko http://localhost:3001/lc/user pe point karo`);
+  console.log(`✅ Server running on port ${PORT}`);
 });
