@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily LC Grind Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f10;
+      --surface: #1a1a1d;
+      --surface2: #232326;
+      --border: #2e2e33;
+      --text: #e8e8eb;
+      --muted: #7a7a82;
+      --green: #22c55e;
+      --green-dim: #16a34a22;
+      --amber: #f59e0b;
+      --amber-dim: #d9770622;
+      --red: #ef4444;
+      --red-dim: #ef444422;
+      --blue: #60a5fa;
+      --blue-dim: #3b82f622;
+      --accent: #a78bfa;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+    .logo span { color: var(--accent); }
+    .date-tag { font-size: 0.75rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    input[type="text"]::placeholder { color: var(--muted); }
+
+    button.primary {
+      background: var(--accent);
+      color: #0f0f10;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.25rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button.primary:hover { opacity: 0.85; }
+    button.primary:active { transform: scale(0.97); }
+    button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-num { font-size: 2rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+    .stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .progress-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .progress-count { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--green); }
+    .bar-track { background: var(--surface2); border-radius: 99px; height: 5px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--green); transition: width 0.4s ease; }
+
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.25rem; align-items: center; }
+    .filter-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-right: 4px; }
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent); }
+    .pill.active { background: var(--accent); color: #0f0f10; border-color: var(--accent); font-weight: 600; }
+
+    .q-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s;
+    }
+    .q-card:hover { border-color: #3e3e44; }
+    .q-card.done { opacity: 0.5; }
+
+    .check-btn {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      color: transparent;
+      font-size: 12px;
+    }
+    .check-btn:hover { border-color: var(--green); }
+    .check-btn.checked { background: var(--green); border-color: var(--green); color: #0f0f10; }
+
+    .q-num { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--muted); width: 38px; flex-shrink: 0; }
+
+    .q-info { flex: 1; min-width: 0; }
+    .q-name { font-size: 0.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .q-name a { color: var(--text); text-decoration: none; }
+    .q-name a:hover { color: var(--accent); }
+    .q-card.done .q-name { text-decoration: line-through; }
+    .q-topic-tag { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+    .diff-badge {
+      font-size: 0.7rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 99px;
+      font-family: 'JetBrains Mono', monospace;
+      flex-shrink: 0;
+    }
+    .diff-Easy   { background: var(--green-dim); color: var(--green); }
+    .diff-Medium { background: var(--amber-dim); color: var(--amber); }
+    .diff-Hard   { background: var(--red-dim);   color: var(--red);   }
+
+    .btn-regen {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-left: auto;
+    }
+    .btn-regen:hover { border-color: var(--accent); color: var(--accent); }
+
+    .section-header { display: flex; align-items: center; margin-bottom: 1rem; }
+    .section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+    .error { background: var(--red-dim); color: var(--red); border: 1px solid #ef444433; border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.85rem; margin-top: 0.75rem; }
+
+    .hidden { display: none; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .proxy-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      margin-top: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <div class="logo">daily <span>lc</span> grind</div>
+      <div class="date-tag" id="date-tag"></div>
+    </div>
+  </header>
+
+  <div class="input-card">
+    <input type="text" id="username" placeholder="leetcode username..." />
+    <button class="primary" id="load-btn" onclick="fetchUser()">Load</button>
+  </div>
+  <div id="error-box"></div>
+  <div class="proxy-note">⚡ Proxy: localhost:3001 — make sure server.js is running</div>
+
+  <div id="main" class="hidden" style="margin-top:1.5rem">
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="s-easy" style="color:var(--green)">–</div>
+        <div class="stat-label">Easy</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="s-medium" style="color:var(--amber)">–</div>
+        <div class="stat-label">Medium</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="s-hard" style="color:var(--red)">–</div>
+        <div class="stat-label">Hard</div>
+      </div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-title">Today's Progress</span>
+        <span class="progress-count" id="prog-label">0 / 0</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="bar-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-label">Topic</span>
+      <div id="pills"></div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title">Today's Questions</span>
+      <button class="btn-regen" onclick="regen()">↻ Regenerate</button>
+    </div>
+    <div class="q-list" id="q-list"></div>
+  </div>
+</div>
+
+<script>
+const PROXY = "http://localhost:3001/lc/user";
+
+const TOPICS = [
+  { label: "All", slug: "" },
+  { label: "Arrays", slug: "array" },
+  { label: "Strings", slug: "string" },
+  { label: "Two Pointers", slug: "two-pointers" },
+  { label: "Binary Search", slug: "binary-search" },
+  { label: "Sliding Window", slug: "sliding-window" },
+  { label: "Hashing", slug: "hash-table" },
+  { label: "Greedy", slug: "greedy" },
+  { label: "Stack", slug: "stack" },
+  { label: "Linked List", slug: "linked-list" },
+  { label: "Trees", slug: "tree" },
+  { label: "BFS/DFS", slug: "depth-first-search" },
+  { label: "DP", slug: "dynamic-programming" },
+  { label: "Graphs", slug: "graph" },
+  { label: "Bit Manip", slug: "bit-manipulation" },
+  { label: "Sorting", slug: "sorting" },
+];
+
+const BANK = [
+  { num:1,   title:"Two Sum",                               slug:"two-sum",                                  diff:"Easy",   topic:"hash-table" },
+  { num:26,  title:"Remove Duplicates from Sorted Array",   slug:"remove-duplicates-from-sorted-array",      diff:"Easy",   topic:"array" },
+  { num:121, title:"Best Time to Buy and Sell Stock",       slug:"best-time-to-buy-and-sell-stock",          diff:"Easy",   topic:"array" },
+  { num:53,  title:"Maximum Subarray",                      slug:"maximum-subarray",                         diff:"Medium", topic:"array" },
+  { num:56,  title:"Merge Intervals",                       slug:"merge-intervals",                          diff:"Medium", topic:"array" },
+  { num:57,  title:"Insert Interval",                       slug:"insert-interval",                          diff:"Medium", topic:"array" },
+  { num:238, title:"Product of Array Except Self",          slug:"product-of-array-except-self",             diff:"Medium", topic:"array" },
+  { num:128, title:"Longest Consecutive Sequence",          slug:"longest-consecutive-sequence",             diff:"Medium", topic:"hash-table" },
+  { num:3,   title:"Longest Substring Without Repeating",  slug:"longest-substring-without-repeating-characters", diff:"Medium", topic:"sliding-window" },
+  { num:424, title:"Longest Repeating Char Replacement",   slug:"longest-repeating-character-replacement",  diff:"Medium", topic:"sliding-window" },
+  { num:567, title:"Permutation in String",                slug:"permutation-in-string",                    diff:"Medium", topic:"sliding-window" },
+  { num:76,  title:"Minimum Window Substring",             slug:"minimum-window-substring",                 diff:"Hard",   topic:"sliding-window" },
+  { num:704, title:"Binary Search",                        slug:"binary-search",                            diff:"Easy",   topic:"binary-search" },
+  { num:74,  title:"Search a 2D Matrix",                   slug:"search-a-2d-matrix",                      diff:"Medium", topic:"binary-search" },
+  { num:153, title:"Find Minimum in Rotated Sorted Array", slug:"find-minimum-in-rotated-sorted-array",    diff:"Medium", topic:"binary-search" },
+  { num:33,  title:"Search in Rotated Sorted Array",       slug:"search-in-rotated-sorted-array",          diff:"Medium", topic:"binary-search" },
+  { num:4,   title:"Median of Two Sorted Arrays",          slug:"median-of-two-sorted-arrays",             diff:"Hard",   topic:"binary-search" },
+  { num:167, title:"Two Sum II",                           slug:"two-sum-ii-input-array-is-sorted",        diff:"Medium", topic:"two-pointers" },
+  { num:15,  title:"3Sum",                                 slug:"3sum",                                    diff:"Medium", topic:"two-pointers" },
+  { num:11,  title:"Container With Most Water",            slug:"container-with-most-water",               diff:"Medium", topic:"two-pointers" },
+  { num:42,  title:"Trapping Rain Water",                  slug:"trapping-rain-water",                     diff:"Hard",   topic:"two-pointers" },
+  { num:242, title:"Valid Anagram",                        slug:"valid-anagram",                           diff:"Easy",   topic:"string" },
+  { num:125, title:"Valid Palindrome",                     slug:"valid-palindrome",                        diff:"Easy",   topic:"string" },
+  { num:49,  title:"Group Anagrams",                       slug:"group-anagrams",                          diff:"Medium", topic:"string" },
+  { num:20,  title:"Valid Parentheses",                    slug:"valid-parentheses",                       diff:"Easy",   topic:"stack" },
+  { num:155, title:"Min Stack",                            slug:"min-stack",                               diff:"Medium", topic:"stack" },
+  { num:150, title:"Evaluate Reverse Polish Notation",     slug:"evaluate-reverse-polish-notation",        diff:"Medium", topic:"stack" },
+  { num:84,  title:"Largest Rectangle in Histogram",       slug:"largest-rectangle-in-histogram",          diff:"Hard",   topic:"stack" },
+  { num:206, title:"Reverse Linked List",                  slug:"reverse-linked-list",                     diff:"Easy",   topic:"linked-list" },
+  { num:21,  title:"Merge Two Sorted Lists",               slug:"merge-two-sorted-lists",                  diff:"Easy",   topic:"linked-list" },
+  { num:141, title:"Linked List Cycle",                    slug:"linked-list-cycle",                       diff:"Easy",   topic:"linked-list" },
+  { num:143, title:"Reorder List",                         slug:"reorder-list",                            diff:"Medium", topic:"linked-list" },
+  { num:19,  title:"Remove Nth Node From End",             slug:"remove-nth-node-from-end-of-list",        diff:"Medium", topic:"linked-list" },
+  { num:23,  title:"Merge k Sorted Lists",                 slug:"merge-k-sorted-lists",                   diff:"Hard",   topic:"linked-list" },
+  { num:226, title:"Invert Binary Tree",                   slug:"invert-binary-tree",                      diff:"Easy",   topic:"tree" },
+  { num:104, title:"Maximum Depth of Binary Tree",         slug:"maximum-depth-of-binary-tree",            diff:"Easy",   topic:"tree" },
+  { num:100, title:"Same Tree",                            slug:"same-tree",                               diff:"Easy",   topic:"tree" },
+  { num:102, title:"Binary Tree Level Order Traversal",    slug:"binary-tree-level-order-traversal",       diff:"Medium", topic:"tree" },
+  { num:98,  title:"Validate Binary Search Tree",          slug:"validate-binary-search-tree",             diff:"Medium", topic:"tree" },
+  { num:235, title:"Lowest Common Ancestor of BST",        slug:"lowest-common-ancestor-of-a-binary-search-tree", diff:"Medium", topic:"tree" },
+  { num:124, title:"Binary Tree Maximum Path Sum",         slug:"binary-tree-maximum-path-sum",            diff:"Hard",   topic:"tree" },
+  { num:200, title:"Number of Islands",                    slug:"number-of-islands",                       diff:"Medium", topic:"depth-first-search" },
+  { num:133, title:"Clone Graph",                          slug:"clone-graph",                             diff:"Medium", topic:"depth-first-search" },
+  { num:695, title:"Max Area of Island",                   slug:"max-area-of-island",                      diff:"Medium", topic:"depth-first-search" },
+  { num:417, title:"Pacific Atlantic Water Flow",          slug:"pacific-atlantic-water-flow",             diff:"Medium", topic:"depth-first-search" },
+  { num:127, title:"Word Ladder",                          slug:"word-ladder",                             diff:"Hard",   topic:"depth-first-search" },
+  { num:70,  title:"Climbing Stairs",                      slug:"climbing-stairs",                         diff:"Easy",   topic:"dynamic-programming" },
+  { num:198, title:"House Robber",                         slug:"house-robber",                            diff:"Medium", topic:"dynamic-programming" },
+  { num:213, title:"House Robber II",                      slug:"house-robber-ii",                         diff:"Medium", topic:"dynamic-programming" },
+  { num:300, title:"Longest Increasing Subsequence",       slug:"longest-increasing-subsequence",          diff:"Medium", topic:"dynamic-programming" },
+  { num:322, title:"Coin Change",                          slug:"coin-change",                             diff:"Medium", topic:"dynamic-programming" },
+  { num:72,  title:"Edit Distance",                        slug:"edit-distance",                           diff:"Hard",   topic:"dynamic-programming" },
+  { num:1143,title:"Longest Common Subsequence",           slug:"longest-common-subsequence",              diff:"Medium", topic:"dynamic-programming" },
+  { num:55,  title:"Jump Game",                            slug:"jump-game",                               diff:"Medium", topic:"greedy" },
+  { num:45,  title:"Jump Game II",                         slug:"jump-game-ii",                            diff:"Medium", topic:"greedy" },
+  { num:134, title:"Gas Station",                          slug:"gas-station",                             diff:"Medium", topic:"greedy" },
+  { num:135, title:"Candy",                                slug:"candy",                                   diff:"Hard",   topic:"greedy" },
+  { num:435, title:"Non-overlapping Intervals",            slug:"non-overlapping-intervals",               diff:"Medium", topic:"greedy" },
+  { num:621, title:"Task Scheduler",                       slug:"task-scheduler",                          diff:"Medium", topic:"greedy" },
+  { num:191, title:"Number of 1 Bits",                     slug:"number-of-1-bits",                        diff:"Easy",   topic:"bit-manipulation" },
+  { num:338, title:"Counting Bits",                        slug:"counting-bits",                           diff:"Easy",   topic:"bit-manipulation" },
+  { num:268, title:"Missing Number",                       slug:"missing-number",                          diff:"Easy",   topic:"bit-manipulation" },
+  { num:136, title:"Single Number",                        slug:"single-number",                           diff:"Easy",   topic:"bit-manipulation" },
+  { num:207, title:"Course Schedule",                      slug:"course-schedule",                         diff:"Medium", topic:"graph" },
+  { num:210, title:"Course Schedule II",                   slug:"course-schedule-ii",                      diff:"Medium", topic:"graph" },
+  { num:684, title:"Redundant Connection",                 slug:"redundant-connection",                    diff:"Medium", topic:"graph" },
+  { num:743, title:"Network Delay Time",                   slug:"network-delay-time",                      diff:"Medium", topic:"graph" },
+  { num:75,  title:"Sort Colors",                          slug:"sort-colors",                             diff:"Medium", topic:"sorting" },
+  { num:215, title:"Kth Largest Element in an Array",      slug:"kth-largest-element-in-an-array",         diff:"Medium", topic:"sorting" },
+  { num:347, title:"Top K Frequent Elements",              slug:"top-k-frequent-elements",                 diff:"Medium", topic:"sorting" },
+];
+
+let solvedSlugs = new Set();
+let activeTopic = "";
+let assigned = [];
+let done = new Set();
+
+document.getElementById("date-tag").textContent = new Date().toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+
+function buildPills() {
+  const wrap = document.getElementById("pills");
+  wrap.innerHTML = "";
+  TOPICS.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "pill" + (t.slug === activeTopic ? " active" : "");
+    b.textContent = t.label;
+    b.onclick = () => { activeTopic = t.slug; buildPills(); assign(); };
+    wrap.appendChild(b);
+  });
+}
+
+async function fetchUser() {
+  const u = document.getElementById("username").value.trim();
+  if (!u) { showErr("Username daalo!"); return; }
+  clearErr();
+  const btn = document.getElementById("load-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Loading...';
+
+  try {
+    const res = await fetch(PROXY, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: u })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Server error");
+
+    document.getElementById("s-easy").textContent   = data.easy;
+    document.getElementById("s-medium").textContent = data.medium;
+    document.getElementById("s-hard").textContent   = data.hard;
+    solvedSlugs = new Set(data.solvedSlugs);
+
+    document.getElementById("main").classList.remove("hidden");
+    buildPills();
+    assign();
+  } catch(e) {
+    showErr("Proxy error: " + e.message + ". Make sure server.js is running (node server.js)");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Load";
+  }
+}
+
+function assign() {
+  let pool = BANK.filter(q => !solvedSlugs.has(q.slug));
+  if (activeTopic) pool = pool.filter(q => q.topic === activeTopic);
+  pool = pool.sort(() => Math.random() - 0.5);
+
+  const easy   = pool.filter(q => q.diff === "Easy").slice(0, 1);
+  const medium = pool.filter(q => q.diff === "Medium").slice(0, 2);
+  const hard   = pool.filter(q => q.diff === "Hard").slice(0, 1);
+  let sel = [...easy, ...medium, ...hard];
+  if (sel.length < 3) sel = pool.slice(0, 4);
+  assigned = sel.slice(0, 4);
+  done = new Set();
+  render();
+}
+
+function regen() { assign(); }
+
+function toggle(slug) {
+  done.has(slug) ? done.delete(slug) : done.add(slug);
+  render();
+}
+
+function render() {
+  const list = document.getElementById("q-list");
+  list.innerHTML = "";
+
+  assigned.forEach(q => {
+    const isDone = done.has(q.slug);
+    const topicLabel = TOPICS.find(t => t.slug === q.topic)?.label || q.topic;
+    const div = document.createElement("div");
+    div.className = "q-card" + (isDone ? " done" : "");
+    div.innerHTML = `
+      <button class="check-btn ${isDone ? "checked" : ""}" onclick="toggle('${q.slug}')">${isDone ? "✓" : ""}</button>
+      <span class="q-num">#${q.num}</span>
+      <div class="q-info">
+        <div class="q-name"><a href="https://leetcode.com/problems/${q.slug}/" target="_blank">${q.title}</a></div>
+        <div class="q-topic-tag">${topicLabel}</div>
+      </div>
+      <span class="diff-badge diff-${q.diff}">${q.diff}</span>
+    `;
+    list.appendChild(div);
+  });
+
+  const total = assigned.length;
+  const d = done.size;
+  document.getElementById("prog-label").textContent = d + " / " + total;
+  document.getElementById("bar-fill").style.width = (total ? Math.round(d/total*100) : 0) + "%";
+}
+
+function showErr(msg) { document.getElementById("error-box").innerHTML = `<div class="error">${msg}</div>`; }
+function clearErr() { document.getElementById("error-box").innerHTML = ""; }
+
+document.getElementById("username").addEventListener("keydown", e => { if(e.key==="Enter") fetchUser(); });
+</script>
+</body>
+</html>
